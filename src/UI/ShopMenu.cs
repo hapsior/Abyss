@@ -27,6 +27,13 @@ public partial class ShopMenu : Control
 
     private RunSim Sim => _scene.Sim;
 
+    /// <summary>W co-opie sklepem steruje tylko gracz, który go otworzył.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (_scene.BlocksInput(_p, e))
+            GetViewport().SetInputAsHandled();
+    }
+
     public override void _Ready()
     {
         AddChild(Ui.Dim(0.78f));

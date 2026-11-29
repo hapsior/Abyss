@@ -454,6 +454,58 @@ public abstract partial class MenuScreen : Control
         {
             if (!b.Disabled && b.FocusMode != FocusModeEnum.None) b.GrabFocus();
         };
+        // karta z fokusem lekko się powiększa – widać, która jest wybrana
+        Tween tw = null;
+        void Scale(float to)
+        {
+            if (!b.IsInsideTree()) return;
+            b.PivotOffset = b.Size / 2;
+            tw?.Kill();
+            tw = b.CreateTween();
+            tw.TweenProperty(b, "scale", new Vector2(to, to), 0.09f);
+        }
+        b.FocusEntered += () => Scale(1.05f);
+        b.FocusExited += () => Scale(1f);
         return b;
+    }
+}
+
+/// <summary>
+/// Jawne sąsiedztwo fokusu dla pada i strzałek. Automatyczne szukanie Godota potrafi skoczyć z karty po skosie
+/// do przycisku pod spodem (np. w awansie „w prawo” trafiało w „Losuj ponownie”), więc siatki i rzędy łączymy ręcznie.
+/// </summary>
+public static class FocusNav
+{
+    private static NodePath P(Control from, Control to) => to == null ? new NodePath() : from.GetPathTo(to);
+
+    /// <summary>Rząd lub siatka (cols kolumn): lewo/prawo w wierszu, góra/dół między wierszami;
+    /// z górnego wiersza w górę do <paramref name="above"/>, z dolnego w dół do <paramref name="below"/> (lub zostaje).</summary>
+    public static void Grid(IReadOnlyList<Control> items, int cols, Control above = null, Control below = null, bool wrap = false)
+    {
+        int n = items.Count;
+        if (n == 0) return;
+        cols = Math.Max(1, cols);
+        for (int i = 0; i < n; i++)
+        {
+            var c = items[i];
+            int col = i % cols, row = i / cols, rows = (n + cols - 1) / cols;
+            Control left = col > 0 ? items[i - 1] : wrap ? items[Math.Min(n - 1, i + cols - 1)] : c;
+            Control right = col < cols - 1 && i + 1 < n ? items[i + 1] : wrap ? items[row * cols] : c;
+            Control up = row > 0 ? items[i - cols] : above ?? c;
+            Control down = row < rows - 1 ? items[Math.Min(n - 1, i + cols)] : below ?? c;
+            c.FocusNeighborLeft = P(c, left);
+            c.FocusNeighborRight = P(c, right);
+            c.FocusNeighborTop = P(c, up);
+            c.FocusNeighborBottom = P(c, down);
+            c.FocusNext = P(c, items[(i + 1) % n]);
+            c.FocusPrevious = P(c, items[(i - 1 + n) % n]);
+        }
+    }
+
+    /// <summary>Pojedyncze połączenie w obie strony: a → (kierunek) → b i z powrotem.</summary>
+    public static void LinkVertical(Control top, Control bottom)
+    {
+        top.FocusNeighborBottom = P(top, bottom);
+        bottom.FocusNeighborTop = P(bottom, top);
     }
 }

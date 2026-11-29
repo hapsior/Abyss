@@ -2,13 +2,13 @@
  {
   "key": "ostry_kamien",
   "name": "Ostry Kamień",
-  "desc": "+2 obrażeń",
+  "desc": "+1.5 obrażeń",
   "rarity": 0,
   "fx": [
    {
     "stat": "damage",
     "op": "+",
-    "value": 2
+    "value": 1.5
    }
   ],
   "special": null
@@ -16,13 +16,13 @@
  {
   "key": "kawa",
   "name": "Kubek Kawy",
-  "desc": "+10% szybkostrzelności, +5% szybkości ruchu",
+  "desc": "+7% szybkostrzelności, +5% szybkości ruchu",
   "rarity": 0,
   "fx": [
    {
     "stat": "fire_mult",
     "op": "*",
-    "value": 1.1
+    "value": 1.07
    },
    {
     "stat": "speed",
@@ -49,13 +49,13 @@
  {
   "key": "serce",
   "name": "Serce Golema",
-  "desc": "+20 maks. HP",
+  "desc": "+15 maks. HP",
   "rarity": 0,
   "fx": [
    {
     "stat": "max_hp",
     "op": "+",
-    "value": 20
+    "value": 15
    }
   ],
   "special": null
@@ -96,13 +96,13 @@
  {
   "key": "zbroja",
   "name": "Skórzana Zbroja",
-  "desc": "+8% pancerza",
+  "desc": "+6% pancerza",
   "rarity": 0,
   "fx": [
    {
     "stat": "armor",
     "op": "+",
-    "value": 0.08
+    "value": 0.06
    }
   ],
   "special": null
@@ -129,13 +129,13 @@
  {
   "key": "bandaz",
   "name": "Bandaż",
-  "desc": "+0.4 HP/s regeneracji",
+  "desc": "+0.3 HP/s regeneracji",
   "rarity": 0,
   "fx": [
    {
     "stat": "regen",
     "op": "+",
-    "value": 0.4
+    "value": 0.3
    }
   ],
   "special": null
@@ -143,7 +143,7 @@
  {
   "key": "noz",
   "name": "Nóż Rzeźnika",
-  "desc": "+1 obrażeń, +5% szansy na krytyka",
+  "desc": "+1 obrażeń, +3% szansy na krytyka",
   "rarity": 0,
   "fx": [
    {
@@ -154,7 +154,7 @@
    {
     "stat": "crit",
     "op": "+",
-    "value": 0.05
+    "value": 0.03
    }
   ],
   "special": null
@@ -717,13 +717,13 @@
  {
   "key": "rekawiczki",
   "name": "Rękawiczki Strzelca",
-  "desc": "+8% szybkostrzelności, +1 obrażeń",
+  "desc": "+5% szybkostrzelności, +1 obrażeń",
   "rarity": 0,
   "fx": [
    {
     "stat": "fire_mult",
     "op": "*",
-    "value": 1.08
+    "value": 1.05
    },
    {
     "stat": "damage",
@@ -736,7 +736,7 @@
  {
   "key": "bochenek",
   "name": "Bochenek Chleba",
-  "desc": "+10 maks. HP, +0.25 HP/s regeneracji",
+  "desc": "+10 maks. HP, +0.15 HP/s regeneracji",
   "rarity": 0,
   "fx": [
    {
@@ -747,7 +747,7 @@
    {
     "stat": "regen",
     "op": "+",
-    "value": 0.25
+    "value": 0.15
    }
   ],
   "special": null
@@ -774,13 +774,13 @@
  {
   "key": "zajecza_lapka",
   "name": "Zajęcza Łapka",
-  "desc": "+8% uniku",
+  "desc": "+6% uniku",
   "rarity": 0,
   "fx": [
    {
     "stat": "dodge",
     "op": "+",
-    "value": 0.08
+    "value": 0.06
    }
   ],
   "special": null
@@ -788,18 +788,18 @@
  {
   "key": "oselka",
   "name": "Osełka",
-  "desc": "+6% szansy na krytyka, +25% obrażeń krytycznych",
+  "desc": "+4% szansy na krytyka, +20% obrażeń krytycznych",
   "rarity": 0,
   "fx": [
    {
     "stat": "crit",
     "op": "+",
-    "value": 0.06
+    "value": 0.04
    },
    {
     "stat": "crit_mult",
     "op": "+",
-    "value": 0.25
+    "value": 0.2
    }
   ],
   "special": null
@@ -807,13 +807,13 @@
  {
   "key": "kapelusz",
   "name": "Kapelusz Wędrowca",
-  "desc": "+10% szybkości ruchu, +40% zasięgu zbierania",
+  "desc": "+8% szybkości ruchu, +40% zasięgu zbierania",
   "rarity": 0,
   "fx": [
    {
     "stat": "speed",
     "op": "*",
-    "value": 1.1
+    "value": 1.08
    },
    {
     "stat": "pickup",
@@ -826,13 +826,13 @@
  {
   "key": "zelazne_buty",
   "name": "Żelazne Buty",
-  "desc": "+10% pancerza, -5% szybkości ruchu",
+  "desc": "+8% pancerza, -5% szybkości ruchu",
   "rarity": 0,
   "fx": [
    {
     "stat": "armor",
     "op": "+",
-    "value": 0.1
+    "value": 0.08
    },
    {
     "stat": "speed",
@@ -991,7 +991,7 @@
  {
   "key": "wampirzy_kiel",
   "name": "Wampirzy Kieł",
-  "desc": "+3% kradzieży życia, +2 obrażeń",
+  "desc": "+3% kradzieży życia, +1 obrażeń",
   "rarity": 1,
   "fx": [
    {
@@ -1002,7 +1002,7 @@
    {
     "stat": "damage",
     "op": "+",
-    "value": 2
+    "value": 1
    }
   ],
   "special": null

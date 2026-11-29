@@ -24,7 +24,7 @@ public static class Items
 
     public static float[] RarityWeights(float luck, float depth)
     {
-        var w = new[] { 62f, 27f, 9f, 2f };
+        var w = new[] { 74f, 20f, 5f, 1f };   // początek gry: głównie zwykłe (było 62/27/9/2)
         w[0] -= luck * 0.4f + depth * 3;
         w[1] += luck * 0.2f + depth * 1.5f;
         w[2] += luck * 0.15f + depth * 1.0f;

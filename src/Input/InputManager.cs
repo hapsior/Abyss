@@ -67,6 +67,9 @@ public partial class InputManager : Node
         JoypadsChanged?.Invoke();
     }
 
+    private float _mouseAccum;
+    private ulong _mouseT;
+
     public override void _Input(InputEvent e)
     {
         switch (e)
@@ -81,8 +84,14 @@ public partial class InputManager : Node
             case InputEventMouseButton mb when mb.Pressed:
                 SetDevice(InputDevice.KeyboardMouse, LastJoypad);
                 break;
-            case InputEventMouseMotion mm when mm.Relative.Length() > 6:
-                SetDevice(InputDevice.KeyboardMouse, LastJoypad);
+            case InputEventMouseMotion mm:
+                // drgnięcie myszy przy grze padem nie przełącza podpowiedzi – potrzebny wyraźny ruch
+                ulong now = Time.GetTicksMsec();
+                if (now - _mouseT > 300) _mouseAccum = 0;
+                _mouseT = now;
+                _mouseAccum += mm.Relative.Length();
+                if (_mouseAccum > 40)
+                    SetDevice(InputDevice.KeyboardMouse, LastJoypad);
                 break;
         }
     }

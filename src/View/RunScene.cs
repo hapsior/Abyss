@@ -125,6 +125,15 @@ public partial class RunScene : Node2D
         Sim.EnterRoom(room, null);
     }
 
+    /// <summary>Czy zdarzenie trzeba odrzucić, bo w co-opie pochodzi z urządzenia innego gracza niż <paramref name="owner"/>
+    /// (menu awansu i sklepu słuchają tylko swojego gracza).</summary>
+    public bool BlocksInput(PlayerSim owner, InputEvent e)
+    {
+        if (!Sim.Coop || owner == null || owner.Idx >= Sources.Count) return false;
+        if (e is not (InputEventKey or InputEventMouse or InputEventJoypadButton or InputEventJoypadMotion)) return false;
+        return !Sources[owner.Idx].Owns(e);
+    }
+
     /// <summary>Przypisanie urządzeń: solo – klawiatura+mysz i pad; co-op – zależnie od liczby padów.</summary>
     public void AssignInputs()
     {
@@ -220,9 +229,38 @@ public partial class RunScene : Node2D
             AutoAimToggled = !AutoAimToggled;
     }
 
+    private UI.ControlsBoard[] _controlsBoards;
+
+    /// <summary>Tablice sterowania (klawiatura i pad) na podłodze pokoju startowego 1. piętra.</summary>
+    private void UpdateControlsBoards()
+    {
+        bool want = Sim.Depth == 1 && Sim.Room?.Kind == RoomKind.Start && Sim.State != RunState.Dying;
+        if (want && _controlsBoards == null)
+        {
+            _controlsBoards = new[] { new UI.ControlsBoard(InputDevice.KeyboardMouse), new UI.ControlsBoard(InputDevice.Gamepad) };
+            foreach (var b in _controlsBoards) _world.AddChild(b);
+        }
+        if (_controlsBoards == null) return;
+        if (!want)
+        {
+            foreach (var b in _controlsBoards)
+                if (IsInstanceValid(b)) b.Shown = false;
+            _controlsBoards = null;
+            return;
+        }
+        // po lewej i po prawej od miejsca startu, w dolnej części pokoju
+        var kb = _controlsBoards[0];
+        var pad = _controlsBoards[1];
+        var sz = kb.GetChild<Control>(0).Size;
+        kb.Position = new Vector2(C.RX0 + 70, C.RY1 - 40 - sz.Y);
+        var sz2 = pad.GetChild<Control>(0).Size;
+        pad.Position = new Vector2(C.RX1 - 70 - sz2.X, C.RY1 - 40 - sz2.Y);
+    }
+
     public override void _Process(double delta)
     {
         float dt = MathF.Min((float)delta, 1 / 30f);
+        UpdateControlsBoards();
         Audio.Music.Play(Sim.State == RunState.Dying || Sim.Players.All(p => p.Dead) ? null : Sim.Boss != null ? "boss" : "explore");
         if (Overlay == null)
         {

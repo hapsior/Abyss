@@ -22,6 +22,9 @@ public abstract class InputSource
     /// <summary>Jak długo po ostatnim ruchu myszy / gałki celowanie zostaje ręczne, zanim wróci auto-celowanie.</summary>
     public const ulong ManualHoldMs = 1500;
 
+    /// <summary>Czy zdarzenie pochodzi z urządzenia tego gracza (w co-opie menu awansu/sklepu słucha tylko właściciela).</summary>
+    public virtual bool Owns(InputEvent e) => true;
+
     protected bool JustPressed(string action, bool now)
     {
         Prev.TryGetValue(action, out var was);
@@ -47,6 +50,11 @@ public sealed class KeyboardMouseSource : InputSource
     public bool AutoAimOn;
     private Vector2 _lastMouse = new(float.NaN, float.NaN);
     private ulong _manualUntil;
+    private float _mouseAccum;
+    /// <summary>Wyraźny ruch myszy w tej klatce / przytrzymany strzał lub strzałki.</summary>
+    public bool MouseActive, ManualHeld;
+
+    public override bool Owns(InputEvent e) => e is InputEventKey or InputEventMouse;
 
     public static bool KbPressed(string action)
     {
@@ -76,12 +84,16 @@ public sealed class KeyboardMouseSource : InputSource
         // ruch myszy = gracz chce celować sam: auto-celowanie ustępuje na ManualHoldMs od ostatniego ruchu
         ulong now = Time.GetTicksMsec();
         var ms = scene.GetViewport().GetMousePosition();
-        if (!float.IsNaN(_lastMouse.X) && (ms - _lastMouse).LengthSquared() > 36) _manualUntil = now + ManualHoldMs;
+        // drgnięcie myszy to nie celowanie: liczy się dopiero wyraźny ruch (>30 px w krótkim czasie)
+        if (!float.IsNaN(_lastMouse.X)) _mouseAccum = _mouseAccum * 0.85f + (ms - _lastMouse).Length();
         _lastMouse = ms;
+        MouseActive = _mouseAccum > 30;
+        if (MouseActive) _manualUntil = now + ManualHoldMs;
         bool manualWindow = now < _manualUntil;
         var shoot = new Vector2((KbPressed(Act.ShootRight) ? 1 : 0) - (KbPressed(Act.ShootLeft) ? 1 : 0),
             (KbPressed(Act.ShootDown) ? 1 : 0) - (KbPressed(Act.ShootUp) ? 1 : 0));
         ManualOverride = false;
+        ManualHeld = held || shoot.LengthSquared() > 0;
         if (shoot.LengthSquared() > 0)
         {
             inp.Aim = shoot.Angle();
@@ -147,6 +159,16 @@ public sealed class GamepadSource : InputSource
 
     public GamepadSource(int joypad) => Joypad = joypad;
     public override InputDevice Device => InputDevice.Gamepad;
+    /// <summary>Prawa gałka wychylona (lub przed chwilą) albo wciśnięty spust – gracz celuje padem.</summary>
+    public bool AimActive => Time.GetTicksMsec() < _manualUntil || TriggerHeld;
+    public bool TriggerHeld;
+
+    public override bool Owns(InputEvent e) => e switch
+    {
+        InputEventJoypadButton jb => jb.Device == Joypad,
+        InputEventJoypadMotion jm => jm.Device == Joypad,
+        _ => false,
+    };
 
     private bool PadPressed(string action)
     {
@@ -187,7 +209,8 @@ public sealed class GamepadSource : InputSource
         else if (inp.Move.LengthSquared() > 0.04f && !PadPressed(Act.Fire))
             _lastAim = Mathf.LerpAngle(_lastAim, inp.Move.Angle(), 0.15f);
         inp.Aim = _lastAim;
-        if (PadPressed(Act.Fire)) inp.Fire = true;
+        TriggerHeld = PadPressed(Act.Fire);
+        if (TriggerHeld) inp.Fire = true;
         bool manual = now < _manualUntil;
         ManualOverride = AutoAimOn && manual;
         if (AutoAimOn && !manual && AutoAim(scene.Sim, p, inp))
@@ -207,11 +230,16 @@ public sealed class GamepadSource : InputSource
     public bool PausePressed() => JustPressed(Act.Pause, PadPressed(Act.Pause));
 }
 
-/// <summary>Gracz 1 w trybie solo: klawiatura+mysz i dowolny pad naraz – liczy się ostatnio używane urządzenie.</summary>
+/// <summary>
+/// Gracz 1 w trybie solo: klawiatura+mysz i dowolny pad naraz. Ruch bierze z tego, co jest wciśnięte (gałka/krzyżak
+/// albo WASD), a celowanie z urządzenia, którym gracz celował ostatnio – drgnięcie myszy albo klawisz Esc nie
+/// „wyłącza” pada w trakcie gry.
+/// </summary>
 public sealed class SoloSource : InputSource
 {
     private readonly KeyboardMouseSource _kb = new();
     private readonly GamepadSource _pad = new(0);
+    private ulong _padT, _kbT;
 
     public override InputDevice Device => Game.I.InputMgr.LastDevice;
 
@@ -221,21 +249,20 @@ public sealed class SoloSource : InputSource
         bool auto = Game.I.Settings.AutoAimP1 || scene.AutoAimToggled;
         _kb.AutoAimOn = auto;
         _pad.AutoAimOn = auto;
+        if (im.LastJoypad >= 0) _pad.Joypad = im.LastJoypad;
         var k = _kb.Read(scene, p);
-        if (im.LastDevice == InputDevice.Gamepad && im.LastJoypad >= 0)
-        {
-            _pad.Joypad = im.LastJoypad;
-            var g = _pad.Read(scene, p);
-            // klawiatura też działa (np. Esc), ale pad ma pierwszeństwo przy ruchu i celowaniu
-            g.Dash |= k.Dash;
-            g.Ability |= k.Ability;
-            g.Interact |= k.Interact;
-            ManualOverride = _pad.ManualOverride;
-            return g;
-        }
-        _pad.Read(scene, p); // aktualizuje stany „wciśnięte przed chwilą”
-        ManualOverride = _kb.ManualOverride;
-        return k;
+        var g = _pad.Read(scene, p);
+        ulong now = Time.GetTicksMsec();
+        if (g.Move.LengthSquared() > 0.01f || _pad.AimActive) _padT = now;
+        if (k.Move.LengthSquared() > 0 || _kb.ManualHeld || _kb.MouseActive) _kbT = now;
+        bool padAim = _padT > _kbT || _padT == _kbT && im.LastDevice == InputDevice.Gamepad;
+        var inp = padAim ? g : k;
+        inp.Move = g.Move.LengthSquared() > 0.01f ? g.Move : k.Move;
+        inp.Dash = k.Dash | g.Dash;
+        inp.Ability = k.Ability | g.Ability;
+        inp.Interact = k.Interact | g.Interact;
+        ManualOverride = padAim ? _pad.ManualOverride : _kb.ManualOverride;
+        return inp;
     }
 }
 

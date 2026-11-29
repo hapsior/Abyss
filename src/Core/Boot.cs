@@ -36,6 +36,11 @@ public partial class Boot : Node
             AddChild(new ScreenshotTour(bdir) { Name = "Tour", BossesOnly = game.ArgValue("--bosses") ?? "*" });
             return;
         }
+        if (game.HasArg("--ui-probe"))
+        {
+            AddChild(new UI.UiProbe());
+            return;
+        }
         if (game.ArgValue("--item-bench") is { } bcsv)
         {
             Tests.ItemBench.Verbose = game.HasArg("--verbose");

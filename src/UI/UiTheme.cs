@@ -12,6 +12,8 @@ public static class UiTheme
     public static readonly Color ButtonHover = new("5d4a8a");
     public static readonly Color ButtonPressed = new("372a52");
     public static readonly Color Accent = new("ffd23f");
+    /// <summary>Ramka fokusu (pad/klawiatura) – jaśniejsza od akcentu, żeby odcinała się od kolorowych obramowań kart.</summary>
+    public static readonly Color FocusColor = new("fff3a0");
     public static readonly Color Text = new("fff6e8");
     public static readonly Color TextDim = new("b9aed0");
     public static readonly Color Good = new("7ee05a");
@@ -69,9 +71,12 @@ public static class UiTheme
         t.SetStylebox("hover", "Button", Box(ButtonHover));
         t.SetStylebox("pressed", "Button", Box(ButtonPressed, drop: 2));
         t.SetStylebox("disabled", "Button", Box(new Color("2d2540"), drop: 3));
-        var focus = Box(new Color(0, 0, 0, 0), border: 6, drop: 0, borderColor: Accent);
+        // fokus (pad/klawiatura) ma być widać z daleka: gruba jasna ramka z poświatą, wysunięta poza przycisk
+        var focus = Box(new Color(0, 0, 0, 0), border: 8, drop: 0, borderColor: FocusColor);
         focus.DrawCenter = false;
-        focus.SetExpandMarginAll(4);
+        focus.SetExpandMarginAll(8);
+        focus.ShadowColor = new Color(FocusColor, 0.55f);
+        focus.ShadowSize = 14;
         t.SetStylebox("focus", "Button", focus);
         t.SetColor("font_color", "Button", Text);
         t.SetColor("font_hover_color", "Button", Text);

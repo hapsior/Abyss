@@ -93,9 +93,16 @@ public partial class LevelUpOverlay : Control
         _focusIdx = Math.Clamp(focus, 0, Math.Max(0, _cards.Count - 1));
         if (_cards.Count > 0)
             _cards[_focusIdx].CallDeferred(Control.MethodName.GrabFocus);
-        // nawigacja w poziomie między kartami i pionowo do przycisków
+        // pad/strzałki: lewo-prawo między kartami, w dół do przycisków losowania i odrzucenia
+        FocusNav.Grid(_cards, _cards.Count);
         for (int i = 0; i < _cards.Count; i++)
-            _cards[i].FocusNeighborBottom = (i < 1 ? _rerollBtn : _banishBtn).GetPath();
+            _cards[i].FocusNeighborBottom = _cards[i].GetPathTo(i < (_cards.Count + 1) / 2 ? _rerollBtn : _banishBtn);
+        FocusNav.Grid(new Control[] { _rerollBtn, _banishBtn }, 2);
+        if (_cards.Count > 0)
+        {
+            _rerollBtn.FocusNeighborTop = _rerollBtn.GetPathTo(_cards[0]);
+            _banishBtn.FocusNeighborTop = _banishBtn.GetPathTo(_cards[^1]);
+        }
     }
 
     private Button MakeCard(int i)
@@ -181,6 +188,13 @@ public partial class LevelUpOverlay : Control
             _ups.RemoveAt(i);
         BuildCards(i);
         Refresh();
+    }
+
+    /// <summary>W co-opie awansem steruje tylko gracz, który awansował – zdarzenia z urządzeń drugiego gracza są pomijane.</summary>
+    public override void _Input(InputEvent e)
+    {
+        if (_scene.BlocksInput(_p, e))
+            GetViewport().SetInputAsHandled();
     }
 
     public override void _UnhandledInput(InputEvent e)
