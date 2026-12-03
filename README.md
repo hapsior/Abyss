@@ -51,6 +51,8 @@ You can edit the code in Visual Studio, Rider or VS Code (Godot → Editor Setti
 
 ### Project layout
 
+Full developer guide (architecture, recipes, gotchas): [`AGENTS.md`](AGENTS.md); generated per-file map: [`docs/CODEMAP.md`](docs/CODEMAP.md).
+
 | Path | Contents |
 |---|---|
 | `src/Core` | `Game` autoload (screens, world, settings), `Boot` (launch modes), `Settings`, `JsonStore` (atomic saves in `%APPDATA%\Otchlan`), `Rng` (PCG32 with serialisable state). |
@@ -142,6 +144,8 @@ Kod możesz edytować w Visual Studio, Riderze albo VS Code. Godot → Editor Se
 | Auto-celowanie | F | – |
 
 ### Struktura
+
+Pełny przewodnik dla programistów (architektura, przepisy, pułapki): [`AGENTS.md`](AGENTS.md); generowana mapa plików: [`docs/CODEMAP.md`](docs/CODEMAP.md).
 
 | Ścieżka | Zawartość |
 |---|---|

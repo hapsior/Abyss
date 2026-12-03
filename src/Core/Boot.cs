@@ -7,12 +7,16 @@ namespace Otchlan.Core;
 /// Scena startowa. Obsługuje tryby uruchomienia z linii poleceń (po „--”):
 ///   --run-tests            testy automatyczne, kod wyjścia 0 = OK
 ///   --tour DIR             zrzuty ekranów (menu, opcje, arena) do katalogu DIR i wyjście
+///                          (opcjonalnie --uionly: tylko ekrany menu)
 ///   --sandbox              od razu arena testowa
 ///   --boss KLUCZ           od razu walka z bossem (np. spore_mother), bez zapisu
 ///   --boss-tour DIR        zrzuty walk z bossami (opcjonalnie --bosses k1,k2) i wyjście
 ///   --balance PLIK.csv     symulacja balansu botem (opcjonalnie --chars k1,k2 --floors N --seed S
-///                          --bot idealny|czlowiek|niedzielny --mode god|bench|mortal), bez okna
+///                          --bot idealny|czlowiek|niedzielny --mode god|bench|mortal --telemetry DIR), bez okna
+///   --item-bench PLIK.csv  pomiar siły przedmiotów botem (opcjonalnie --items k1,k2 --chars k1,k2
+///                          --seeds N --verbose), bez okna
 ///   --char-tour DIR        zrzuty postaci używających umiejętności (opcjonalnie --chars k1,k2) i wyjście
+///   --ui-probe             test fokusu pada w nakładce awansu (opcjonalnie --start-shot PLIK.png)
 ///   --windowed             okno zamiast pełnego ekranu
 /// </summary>
 public partial class Boot : Node

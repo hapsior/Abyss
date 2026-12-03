@@ -40,6 +40,9 @@ jobs:
       - name: Testy
         run: godot --headless --path . -- --run-tests
 
+      - name: Mapa kodu (docs/CODEMAP.md)
+        run: python3 tools/gen_codemap.py --check || echo "::warning::docs/CODEMAP.md is out of date - run python3 tools/gen_codemap.py"
+
       - name: Eksport Windows
         run: |
           mkdir -p build/windows
